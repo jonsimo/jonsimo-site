@@ -47,6 +47,7 @@
 [data-brand="vd"]{--c:#4ef1cc; --c-rgb:78,241,204;  --c2:#7ef7e0;  --mark-h:calc(var(--band)*1.31); --type-h:calc(var(--band)*1.29);}
 [data-brand="at"]{--c:#11cab8; --c-rgb:17,202,184;  --c2:#f7a08a;  --mark-h:calc(var(--band)*.96);  --type-h:calc(var(--band)*.82); --tile-bg:#010203;}
 [data-brand="cj"]{--c:#1986ff; --c-rgb:25,134,255;  --c2:#f7d507;  --mark-h:calc(var(--band)*1.15); --type-h:calc(var(--band)*.83);}
+[data-brand="leh"]{--c:#ff5c55; --c-rgb:255,92,85;  --c2:#9cc7dd;  --mark-h:calc(var(--band)*.84); --type-h:calc(var(--band)*.46);}
 
 *{box-sizing:border-box;}
 html{height:100%;}
@@ -354,6 +355,75 @@ body{
 [data-brand="cj"].open .mark,[data-brand="cj"].open .mark{
   filter:drop-shadow(0 0 5px rgba(247,213,7,.45));
 }
+
+/* Lazy Editor Helper — a photo icon and a flat-colour wordmark, not neon: the
+   shared brightness lift would blow out its cream and coral, so glow only. */
+[data-brand="leh"] .mark,[data-brand="leh"] .type{height:var(--type-h-shown,var(--type-h));
+  filter:brightness(.9) drop-shadow(0 0 9px rgba(var(--c-rgb),.14));}
+[data-brand="leh"] .mark{height:var(--mark-h-shown,var(--mark-h));}
+[data-brand="leh"].open .mark,[data-brand="leh"].open .type{
+  filter:drop-shadow(0 0 6px rgba(var(--c-rgb),.4)) drop-shadow(0 0 22px rgba(var(--c-rgb),.22));}
+/* Hover effect: a playhead scrubbing a broken export — the app watching it frame
+   by frame. Three Premiere failures it catches (Media Offline, Media Pending, the
+   Warp Stabilizer banner), dimmed, each holding one third of a pass, hard cuts. */
+[data-brand="leh"] .lock,[data-brand="leh"] .meta{position:relative; z-index:1;}
+[data-brand="leh"] .fx{
+  --dim:linear-gradient(90deg,rgba(5,7,10,.82),rgba(5,7,10,.9) 30%,rgba(5,7,10,.9) 70%,rgba(5,7,10,.82));
+}
+[data-brand="leh"] .fx b{
+  position:absolute; inset:0; opacity:0;
+  animation:lehSlate 4.2s steps(1,end) infinite paused;
+}
+[data-brand="leh"] .fx b:nth-of-type(1){
+  background:var(--dim),url("assets/leh-offline.webp") left center / cover no-repeat;
+}
+[data-brand="leh"] .fx b:nth-of-type(2){
+  background:var(--dim),url("assets/leh-pending.webp") left center / cover no-repeat;
+  animation-delay:-2.8s;
+}
+[data-brand="leh"] .fx b:nth-of-type(3){
+  background:var(--dim),linear-gradient(160deg,#4b3577,#b0455a 50%,#c99a62);
+  animation-delay:-1.4s;
+}
+/* The banner sits along the top, not mid-frame, so the wordmark doesn't cover it. */
+[data-brand="leh"] .fx b:nth-of-type(3)::before{
+  content:"Analyzing in background (step 1 of 2)";
+  position:absolute; left:0; right:0; top:0; height:22px;
+  background:rgba(42,96,196,.5); color:rgba(255,255,255,.75);
+  font:400 12px/22px var(--mono); letter-spacing:.08em; text-align:center; white-space:nowrap;
+}
+[data-brand="leh"] .fx i{
+  position:absolute; top:0; bottom:0; left:0; width:2px; opacity:.55;
+  background:#e5e1d6; box-shadow:0 0 10px rgba(var(--c-rgb),.9);
+  animation:lehScrub 4.2s linear infinite paused;
+}
+/* The meme cameo: main.js draws it and picks where it stands. */
+[data-brand="leh"] .fx canvas{
+  position:absolute; bottom:0; left:0; height:100%; width:auto;
+  opacity:.9; filter:saturate(.82) brightness(.86);
+}
+/* The tear on every cut: one thin colour-split band that jumps three times.
+   Its 1.4s cycle is exactly a third of the slates' 4.2s, so they stay locked. */
+[data-brand="leh"] .fx u{
+  position:absolute; inset:0; opacity:0; mix-blend-mode:screen;
+  background:linear-gradient(90deg,rgba(0,229,255,.34),rgba(229,225,214,.14) 45%,rgba(255,40,100,.36));
+  animation:lehTear 1.4s steps(1,end) infinite paused;
+}
+[data-brand="leh"].open .fx b,[data-brand="leh"].open .fx u,[data-brand="leh"].open .fx i{animation-play-state:running;}
+@keyframes lehSlate{
+  0%     {opacity:1; transform:translateX(-18px); clip-path:inset(0 0 58% 0);}
+  1.2%   {opacity:1; transform:translateX(14px);  clip-path:inset(46% 0 0 0);}
+  2.4%   {opacity:1; transform:translateX(-6px);  clip-path:inset(0);}
+  3.6%   {opacity:1; transform:none;              clip-path:inset(0);}
+  33.333%,100%{opacity:0;}
+}
+@keyframes lehTear{
+  0%   {opacity:1; transform:translateX(-24px); clip-path:inset(14% 0 72% 0);}
+  3.6% {opacity:1; transform:translateX(30px);  clip-path:inset(61% 0 27% 0);}
+  7.2% {opacity:1; transform:translateX(-10px); clip-path:inset(38% 0 55% 0);}
+  10.8%,100%{opacity:0;}
+}
+@keyframes lehScrub{from{left:0}to{left:100%}}
 
 /* Wordmarks strike like a neon tube: a stepped flicker, then settle. A smooth
    ease-in reads as a dimmer, not as ignition. */
@@ -709,11 +779,13 @@ html{scroll-behavior:smooth;}
                opacity .3s var(--ease-io),filter var(--dur) var(--ease-io);
   }
   /* wordmark shrinks to a thin bar when collapsed, grows back on hover */
-  .tile{--type-h-shown:min(var(--type-h), clamp(58px,8.6vh,94px)); --mark-h-shown:0px;
+  .tile{--type-h-shown:min(var(--type-h), clamp(46px,6.9vh,80px)); --mark-h-shown:0px;
          min-height:clamp(100px,15vh,146px);}
   /* VD wordmark carries a ship glint + two lines, so it reads smaller at the
      shared cap — give it a taller collapsed cap to match CJ/AT optically. */
-  [data-brand="vd"]{--type-h-shown:min(var(--type-h), clamp(76px,11.5vh,124px));}
+  [data-brand="vd"]{--type-h-shown:min(var(--type-h), clamp(56px,8.2vh,100px));}
+  /* 8:1 lockup — sized much shorter or it dwarfs the other three */
+  [data-brand="leh"]{--type-h-shown:min(var(--type-h), clamp(28px,4.4vh,46px));}
   .type{transition:height var(--dur) var(--ease-io),filter var(--dur) var(--ease-io),opacity .2s;}
   /* caption folds away */
   .meta{
@@ -732,25 +804,25 @@ html{scroll-behavior:smooth;}
 /* ── Desktop expand = overlay + FLIP ─────────────────────────────
    Each tile lives in a fixed-height SLOT, so opening one never moves the page: the
    tile is lifted out of flow and grows over its neighbours (down from the top
-   slot, up from the bottom one, both ways from the middle one — the flex
+   slot, up from the bottom one, both ways from the middle ones — the flex
    alignment on the slot sets the anchor via the absolutely-positioned child's
    static position). The open/closed layout snaps and main.js morphs old geometry
    into new with transforms: wordmark glides + scales, icon slides out from behind
    it, the tile's height eases, the caption fades in. The icon is out of flow in
    BOTH states at the same size, so the wordmark is never shoved sideways. */
 @media (hover:hover) and (pointer:fine) and (min-width:721px){
-  .channels{--slot-h:clamp(100px,15vh,146px);}
-  .slot{position:relative; z-index:1; height:var(--slot-h); display:flex;}
-  .slot:nth-child(1){align-items:flex-start;}
-  .slot:nth-child(2){align-items:center;}
-  .slot:nth-child(3){align-items:flex-end;}
+  .channels{--slot-h:clamp(86px,12.4vh,134px);}
+  .slot{position:relative; z-index:1; height:var(--slot-h); display:flex; align-items:center;}
+  .slot:first-child{align-items:flex-start;}
+  .slot:last-child{align-items:flex-end;}
   .slot:has(.tile.open){z-index:4;}
   .tile{
     position:absolute; left:0; right:0; height:var(--slot-h); min-height:0;
     transition:border-color var(--dur) var(--ease-io),background var(--dur) var(--ease-io),
                box-shadow var(--dur) var(--ease-io),transform .14s var(--ease);
   }
-  .tile.open{height:auto; min-height:clamp(150px,24vh,220px); box-shadow:0 16px 44px rgba(0,0,0,.6);}
+  .tile{gap:clamp(6px,1vh,12px);}
+  .tile.open{height:auto; min-height:clamp(150px,24vh,220px); gap:clamp(8px,1.4vh,18px); box-shadow:0 16px 44px rgba(0,0,0,.6);}
   .lock{position:relative;}
   .tile.open .lock{min-height:var(--mark-h); padding-inline-start:calc(var(--icon-w) + var(--lock-gap));}
   [data-brand="vd"].open .type,[data-brand="at"].open .n-t{translate:none;}   /* open: the icon sits beside it, so the whole lockup is what's centred */
@@ -809,6 +881,8 @@ html{scroll-behavior:smooth;}
   .mark,.type{height:auto; max-width:78%;}
   [data-brand="cj"] .mark,[data-brand="vd"] .mark{max-height:clamp(64px,14vh,104px);}
   [data-brand="at"] .mark{max-height:clamp(60px,13vh,100px);}
+  [data-brand="leh"] .mark{max-height:clamp(64px,14vh,104px);}
+  [data-brand="leh"] .type{max-width:94%;}
   [data-brand="vd"] .type{max-height:clamp(52px,12vh,88px);}
   [data-brand="cj"] .type{max-height:clamp(34px,8vh,58px);}
   [data-brand="at"] .type{max-height:clamp(52px,12vh,88px); max-width:78%;}

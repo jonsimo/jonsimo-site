@@ -490,6 +490,90 @@
     window.addEventListener('resize', function () { if (raf) size(); });
   })();
 
+  /* ═══ Lazy Editor Helper cameos ═════════════════════════════════
+     While the box is open, short cut-outs from the meme lean in at random:
+     random bit, random side, random gap, tearing on the way in and out.
+     The sprite sheets (5 frames a row) only download on the first open. */
+  (function () {
+    var tile = document.querySelector('.tile[data-brand="leh"]');
+    var canvas = tile && tile.querySelector('.fx canvas');
+    var g = canvas && canvas.getContext('2d');
+    if (!g || reduced) return;
+
+    var FW = canvas.width, FH = canvas.height, COLS = 5, FPS = 12;
+    var HEAD_X = .48;                          // where his head sits across a frame
+    var BITS = [['teeth', 14], ['gasp', 14], ['slam', 15], ['yell', 15], ['flail', 20]];
+    var sheets = null, bag = [], last = null, timer = 0, raf = 0;
+
+    function between(a, b) { return a + Math.random() * (b - a); }
+    function load() {
+      if (sheets) return;
+      sheets = BITS.map(function (bit) {
+        var img = new Image();
+        img.src = 'assets/leh-meme-' + bit[0] + '.webp';
+        return { img: img, frames: bit[1] };
+      });
+    }
+    function pick() {                          // shuffle bag, never the same bit twice running
+      if (!bag.length) {
+        bag = sheets.slice();
+        for (var i = bag.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+        }
+        if (bag[bag.length - 1] === last) bag.unshift(bag.pop());
+      }
+      last = bag.pop();
+      return last;
+    }
+    // Stand his head in the free space beside the lockup, on a random side.
+    function place() {
+      var box = tile.getBoundingClientRect(), wide = canvas.offsetWidth;
+      var mark = tile.querySelector('.mark').getBoundingClientRect();
+      var type = tile.querySelector('.type').getBoundingClientRect();
+      var head = Math.random() < .5 ? (mark.left - box.left) / 2
+                                    : (type.right - box.left + box.width) / 2;
+      canvas.style.left = Math.round(head - wide * HEAD_X + between(-14, 14)) + 'px';
+    }
+    function draw(sheet, f, torn) {
+      var sx = (f % COLS) * FW, sy = Math.floor(f / COLS) * FH;
+      g.clearRect(0, 0, FW, FH);
+      if (!torn) { g.drawImage(sheet.img, sx, sy, FW, FH, 0, 0, FW, FH); return; }
+      for (var y = 0, h; y < FH; y += h) {     // horizontal slices, shoved sideways
+        h = Math.min(Math.round(between(12, 46)), FH - y);
+        var dx = between(-30, 30);
+        g.drawImage(sheet.img, sx, sy + y, FW, h, dx, y, FW, h);
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = .3;
+        g.drawImage(sheet.img, sx, sy + y, FW, h, dx + 12, y, FW, h);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
+      }
+    }
+    function later(a, b) { timer = setTimeout(play, between(a, b)); }
+    function play() {
+      var sheet = pick();
+      if (!sheet.img.complete || !sheet.img.naturalWidth) { later(250, 400); return; }
+      place();
+      var t0 = null, shown = -1;
+      raf = requestAnimationFrame(function step(now) {
+        if (t0 === null) t0 = now;
+        var f = Math.floor((now - t0) / 1000 * FPS);
+        if (f >= sheet.frames) { g.clearRect(0, 0, FW, FH); raf = 0; later(900, 3200); return; }
+        if (f !== shown) { shown = f; draw(sheet, f, f < 2 || f >= sheet.frames - 2); }
+        raf = requestAnimationFrame(step);
+      });
+    }
+    function stop() {
+      clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      g.clearRect(0, 0, FW, FH);
+    }
+
+    tile.addEventListener('box-open', function () { stop(); load(); later(500, 900); });
+    tile.addEventListener('box-close', stop);
+  })();
+
   /* ═══ Showcase facades — click a poster to load the video inline ═══ */
   $$(".facade[data-embed]").forEach(function (btn) {
     btn.addEventListener("click", function () {
