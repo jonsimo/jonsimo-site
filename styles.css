@@ -330,7 +330,9 @@ body{
      vs image centre 430, so the words sit right of centre → nudge the image LEFT
      60/860 = 7% of its own width. Uses the individual `translate` property so it
      never fights the FLIP `transform`. */
-  translate:-7% 0;}
+  translate:-11% 0;}   /* -7% is the measured centre; the extra -4% is optical (Jon's eye) */
+/* Alpha Tracker reads slightly right of centre too, but less than Vector Drift. */
+[data-brand="at"] .n-t{translate:-3% 0;}
 [data-brand="cj"] .type{height:var(--type-h-shown,var(--type-h));}
 [data-brand="at"] .type{height:var(--type-h-shown,var(--type-h));
   filter:brightness(1.05) drop-shadow(0 0 5px rgba(var(--c-rgb),.42)) drop-shadow(0 0 14px rgba(var(--c-rgb),.18));}
@@ -751,7 +753,7 @@ html{scroll-behavior:smooth;}
   .tile.open{height:auto; min-height:clamp(150px,24vh,220px); box-shadow:0 16px 44px rgba(0,0,0,.6);}
   .lock{position:relative;}
   .tile.open .lock{min-height:var(--mark-h); padding-inline-start:calc(var(--icon-w) + var(--lock-gap));}
-  [data-brand="vd"].open .type{translate:none;}   /* open: the icon sits beside it, so the whole lockup is what's centred */
+  [data-brand="vd"].open .type,[data-brand="at"].open .n-t{translate:none;}   /* open: the icon sits beside it, so the whole lockup is what's centred */
   .tile .lock > .mark,.tile .lock > .n-m{
     position:absolute; left:0; top:0; bottom:0; margin:auto 0;
     width:var(--icon-w); height:var(--mark-h); opacity:0; pointer-events:none;
