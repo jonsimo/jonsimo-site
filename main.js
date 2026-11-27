@@ -501,8 +501,9 @@
     if (!g || reduced) return;
 
     var FW = canvas.width, FH = canvas.height, COLS = 5, FPS = 12;
-    var HEAD_X = .48;                          // where his head sits across a frame
-    var BITS = [['teeth', 14], ['gasp', 14], ['slam', 15], ['yell', 15], ['flail', 20]];
+    var HEAD_X = .44;                          // where his head sits across a frame
+    // Only the still, sweating, stressed stretches of the meme: no lunges or flailing.
+    var BITS = [['stare', 27], ['lean', 25], ['glare', 24], ['frown', 26]];
     var sheets = null, bag = [], last = null, timer = 0, raf = 0;
 
     function between(a, b) { return a + Math.random() * (b - a); }
@@ -532,7 +533,9 @@
       var type = tile.querySelector('.type').getBoundingClientRect();
       var head = Math.random() < .5 ? (mark.left - box.left) / 2
                                     : (type.right - box.left + box.width) / 2;
-      canvas.style.left = Math.round(head - wide * HEAD_X + between(-14, 14)) + 'px';
+      var half = wide * .21;                   // head plus headphones: never cut by the edge
+      head = Math.min(Math.max(head + between(-12, 12), half), box.width - half);
+      canvas.style.left = Math.round(head - wide * HEAD_X) + 'px';
     }
     function draw(sheet, f, torn) {
       var sx = (f % COLS) * FW, sy = Math.floor(f / COLS) * FH;
