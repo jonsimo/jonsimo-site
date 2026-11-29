@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" role="img" aria-label="Jon Simo">
-  <rect width="32" height="32" rx="6" fill="#05070a"/>
+  <rect width="32" height="32" fill="#05070a"/>
   <path fill="#12463c" d="M2,2h6v2h-6ZM2,2h2v6h-2ZM24,2h6v2h-6ZM28,2h2v6h-2ZM2,28h6v2h-6ZM2,24h2v6h-2ZM24,28h6v2h-6ZM28,24h2v6h-2Z"/>
   <path fill="#4ef1cc" d="M7,9h8v2h-8ZM11,11h2v2h-2ZM11,13h2v2h-2ZM11,15h2v2h-2ZM5,17h2v2h-2ZM11,17h2v2h-2ZM5,19h2v2h-2ZM11,19h2v2h-2ZM7,21h4v2h-4ZM19,9h8v2h-8ZM17,11h2v2h-2ZM17,13h2v2h-2ZM19,15h6v2h-6ZM25,17h2v2h-2ZM25,19h2v2h-2ZM17,21h8v2h-8Z"/>
 </svg>
