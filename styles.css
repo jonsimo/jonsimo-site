@@ -25,8 +25,8 @@
   --lock-gap:clamp(18px,2.4vw,34px);
   --lock-w:560px;
   --icon-w:clamp(88px,13vw,150px);
-  --bg:#05070a;
-  --bg-lift:#080b10;
+  --bg:#0e1319;
+  --bg-lift:#121820;
   --ink:#cfe9e2;
   --ink-dim:rgba(207,233,226,.44);
   --ink-faint:rgba(207,233,226,.18);
