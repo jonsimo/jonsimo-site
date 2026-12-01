@@ -3,8 +3,8 @@
   "short_name": "Jon Simo",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e1319",
-  "theme_color": "#0e1319",
+  "background_color": "#06080c",
+  "theme_color": "#06080c",
   "icons": [
     { "src": "/assets/icon-180.png", "sizes": "180x180", "type": "image/png" },
     { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
